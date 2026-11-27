@@ -379,6 +379,24 @@ bdi.m{font-family:var(--f-body);font-weight:700;white-space:nowrap}
 .rv summary span{color:var(--ink-2);font-weight:500;font-size:.85rem}
 .rv ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:6px;font-size:.9rem}
 .acc{font-weight:700;color:#FFB4C0}
+/* ---------- teams ---------- */
+.teamopts{display:grid;gap:12px;padding:12px;border-radius:14px;background:rgba(3,10,32,.35);border:1px dashed rgba(255,210,58,.35)}
+.fteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fteam{background:rgba(3,10,32,.5);border:2px solid var(--tc);border-radius:16px;overflow:hidden;min-width:0}
+.fteam h3{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--tc);color:#1B1300;font-size:1.3rem}
+.fteam h3 small{font-family:var(--f-body);font-weight:700;font-size:.85rem}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.fchips button{font-weight:700;font-size:.92rem;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.fchips button:hover{border-color:var(--tc);background:rgba(255,255,255,.14)}
+.fchips.anim button{animation:chip .35s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d)}
+@keyframes chip{from{opacity:0;transform:translateY(-18px) scale(.7)}to{opacity:1;transform:none}}
+#formGo:disabled{filter:grayscale(.8);opacity:.5;cursor:not-allowed}
+.croster h3.thead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:.9rem;border-inline-start:5px solid var(--tc);padding:4px 8px;margin-top:6px;background:rgba(255,255,255,.04);border-radius:6px}
+.croster h3.thead span{color:var(--ink-2);font-weight:500;font-size:.75rem}
+.crow.down{background:rgba(255,77,106,.16)}
+.crow.down small{color:#FF9DAE;font-weight:700}
+.tbl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.tsub{margin:16px 0 4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -420,10 +438,15 @@ bdi.m{font-family:var(--f-body);font-weight:700;white-space:nowrap}
         <div class="row between"><span class="cnt num" id="nameCount">لا توجد أسماء بعد</span><button class="mini del" id="classDel" type="button" hidden>حذف هذا الفصل</button></div>
         <div class="row"><span class="lab">عدد الجولات</span><div class="seg" id="roundSeg"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
         <div class="row"><span class="lab">وقت الإجابة</span><div class="seg" id="timeSeg"><button type="button" data-v="20">20 ث</button><button type="button" data-v="30">30 ث</button><button type="button" data-v="45">45 ث</button><button type="button" data-v="0">بلا وقت</button></div></div>
-        <div class="row"><span class="lab">شاحنة الإحياء</span><div class="seg" id="rebootSeg"><button type="button" data-v="1">مفعّلة</button><button type="button" data-v="0">معطّلة</button></div></div>
+        <div class="row"><span class="lab">نوع التقويم</span><div class="seg" id="kindSeg"><button type="button" data-v="solo">كل طالبة لنفسها</button><button type="button" data-v="team">فرق</button></div></div>
+        <div class="teamopts" id="teamOpts" hidden>
+          <div class="row"><span class="lab">عدد الفرق</span><div class="seg" id="teamsSeg"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
+          <div class="row"><span class="lab">الإجابة الصحيحة</span><div class="seg" id="atkSeg"><button type="button" data-v="1">تضرب فريقًا منافسًا</button><button type="button" data-v="0">تحمي فريقها فقط</button></div></div>
+        </div>
+        <div class="row" id="rebootRow"><span class="lab">شاحنة الإحياء</span><div class="seg" id="rebootSeg"><button type="button" data-v="1">مفعّلة</button><button type="button" data-v="0">معطّلة</button></div></div>
         <p class="hint" id="qNeed"></p>
         <p class="cerr" id="classErr" hidden></p>
-        <div class="playrow"><p>كل طالبة تُسأل مرة واحدة في كل جولة، ويظهر اسمها فجأة من عجلة الأسماء.</p><button class="play" id="classStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>ابدأ التقويم</button></div>
+        <div class="playrow"><p>كل طالبة تُسأل مرة واحدة في كل جولة، ويظهر اسمها فجأة من عجلة الأسماء.</p><button class="play" id="classStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg><span id="classStartT">ابدأ التقويم</span></button></div>
       </section>
 
       <section class="panel" id="soloPanel" aria-label="التدريب الفردي">
@@ -450,6 +473,12 @@ bdi.m{font-family:var(--f-body);font-weight:700;white-space:nowrap}
       <div class="step"><b><i>2</i>اسم مفاجئ</b><p>تدور عجلة الأسماء وتتوقف على الطالبة التالية. كل طالبة تُسأل مرة في كل جولة.</p></div>
       <div class="step"><b><i>3</i>الصحة والدرع</b><p>لكل طالبة 100 صحة. الإجابة الصحيحة تضيف 25 درعًا، والخاطئة تُنقص بقدر قوة العاصفة.</p></div>
       <div class="step"><b><i>4</i>العاصفة والتاج</b><p>تشتد العاصفة كل جولة. من تنفد صحتها تُقصى، وآخر من تبقى تنال تاج النصر.</p></div>
+    </section>
+    <section class="steps" id="stepsTeam" aria-label="قواعد الفرق" hidden>
+      <div class="step"><b><i>1</i>تشكيل الفرق</b><p>توزَّع الطالبات عشوائيًا، ويمكن نقل أي طالبة بلمسة. كل فريق يهبط معًا في مكان واحد.</p></div>
+      <div class="step"><b><i>2</i>دور كل فريق</b><p>تتناوب الفرق على الأدوار، وتختار عجلة الأسماء طالبة من الفريق صاحب الدور.</p></div>
+      <div class="step"><b><i>3</i>السقوط والإنقاذ</b><p>من تنفد صحتها تسقط مصابة ولا تخرج. إجابة صحيحة من زميلتها تُنهضها.</p></div>
+      <div class="step"><b><i>4</i>آخر فريق</b><p>يُقصى الفريق إذا سقطت كل طالباته معًا، وآخر فريق يبقى ينال تاج النصر.</p></div>
     </section>
     <section class="steps" id="stepsSolo" aria-label="طريقة اللعب">
       <div class="step"><b><i>1</i>اقفز من المنطاد</b><p>اضغط على أي مكان في الجزيرة لتهبط فيه بالمظلة.</p></div>
@@ -552,7 +581,7 @@ bdi.m{font-family:var(--f-body);font-weight:700;white-space:nowrap}
     <small id="cLeft"></small>
   </div>
   <div class="cbanner" id="cBanner" hidden><h2 id="cBanT"></h2><p id="cBanP"></p></div>
-  <div class="roul" id="roul" hidden><small>الطالبة التالية</small><div class="rname" id="rName"></div></div>
+  <div class="roul" id="roul" hidden><small id="roulLab">الطالبة التالية</small><div class="rname" id="rName"></div></div>
 
   <div class="overlay" id="cq" hidden role="dialog" aria-modal="true" aria-labelledby="cqName">
     <div class="qcard ccard" id="cqCard" tabindex="-1">
@@ -605,6 +634,15 @@ bdi.m{font-family:var(--f-body);font-weight:700;white-space:nowrap}
     <div class="row"><button class="play" id="ceAgain" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>تقويم جديد</button><button class="btn ghost" id="ceLobby" type="button">العودة إلى الردهة</button></div>
   </div>
 </section>
+
+<div class="overlay" id="formDlg" hidden role="dialog" aria-modal="true" aria-labelledby="formT">
+  <div class="tcard">
+    <div class="ptitle"><h2 id="formT">تشكيل الفرق</h2><button class="btn ghost" id="formClose" type="button">رجوع</button></div>
+    <p>وُزّعت الطالبات عشوائيًا. الضغط على أي اسم ينقله إلى الفريق التالي.</p>
+    <div class="fteams" id="fTeams"></div>
+    <div class="tfoot"><button class="play" id="formGo" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>إلى الجزيرة</button><button class="btn ghost" id="formShuffle" type="button">توزيع عشوائي جديد</button><span class="tstatus warn" id="formMsg"></span></div>
+  </div>
+</div>
 
 <!-- ============ TEACHER ============ -->
 <div class="overlay" id="tModal" hidden role="dialog" aria-modal="true" aria-labelledby="tTitle">
@@ -1067,7 +1105,9 @@ $('#tClose').onclick = () => {
    browser), and a run in progress is kept locally so a reload can resume it. */
 let mode = 'solo', dlApi = null;
 let rosters = { classes: [], sel: null }, rosterDoc = null, rosterTimer = 0, rosterWrite = Promise.resolve();
-const CSET = Object.assign({ rounds: 3, time: 30, reboot: true }, store.get('jazira.cset', {}));
+const CSET = Object.assign({ rounds: 3, time: 30, reboot: true, team: false, teams: 4, attack: true }, store.get('jazira.cset', {}));
+const TEAM_DEF = [['الصقور', '#FF6B6B'], ['النجوم', '#FFD23A'], ['الأعاصير', '#3BA3FF'], ['النمور', '#4CCB5A'], ['الشهب', '#B05CFF'], ['البراكين', '#FF9F1C']];
+let formGroups = [];
 const COLS = ['#FF6B6B', '#FFD23A', '#4CCB5A', '#3BA3FF', '#B05CFF', '#FF9F1C', '#2EC4B6', '#F15BB5', '#9BDE7E', '#5EC8F2'];
 const CROWN = '<svg class="crown" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 22l12 10 12-18 12 18 12-10-5 28H13z"/><rect x="13" y="52" width="38" height="6" rx="2"/><circle cx="8" cy="20" r="4"/><circle cx="32" cy="11" r="4"/><circle cx="56" cy="20" r="4"/></svg>';
 const parseNames = t => [...new Set(t.split('\n').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 60);
@@ -1121,9 +1161,13 @@ function renderClassPanel() {
   $('#classNames').value = c ? c.names.join('\n') : '';
   $('#classDel').hidden = !c; $('#classDel').classList.remove('armed'); $('#classDel').textContent = 'حذف هذا الفصل';
   $('#rosterNote').textContent = rosterDoc ? 'محفوظ في حسابك' : 'محفوظ على هذا الجهاز';
-  document.querySelectorAll('#roundSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === CSET.rounds));
-  document.querySelectorAll('#timeSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === CSET.time));
-  document.querySelectorAll('#rebootSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === CSET.reboot));
+  const segOn = (sel, f) => document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-pressed', f(b.dataset.v)));
+  segOn('#roundSeg', v => +v === CSET.rounds); segOn('#timeSeg', v => +v === CSET.time);
+  segOn('#rebootSeg', v => (v === '1') === CSET.reboot); segOn('#kindSeg', v => (v === 'team') === CSET.team);
+  segOn('#teamsSeg', v => +v === CSET.teams); segOn('#atkSeg', v => (v === '1') === CSET.attack);
+  $('#teamOpts').hidden = !CSET.team; $('#rebootRow').hidden = CSET.team;
+  $('#classStartT').textContent = CSET.team ? 'تشكيل الفرق' : 'ابدأ التقويم';
+  setMode(mode);
   updateCount(); renderResume();
 }
 function updateCount() {
@@ -1155,16 +1199,20 @@ $('#classDel').onclick = e => {
   rosters.classes = rosters.classes.filter(x => x !== c); rosters.sel = rosters.classes[0] ? rosters.classes[0].id : null;
   saveRosters(); renderClassPanel();
 };
-[['#roundSeg', 'rounds', v => +v], ['#timeSeg', 'time', v => +v], ['#rebootSeg', 'reboot', v => v === '1']].forEach(([sel, k, conv]) =>
+[['#roundSeg', 'rounds', v => +v], ['#timeSeg', 'time', v => +v], ['#rebootSeg', 'reboot', v => v === '1'], ['#kindSeg', 'team', v => v === 'team'], ['#teamsSeg', 'teams', v => +v], ['#atkSeg', 'attack', v => v === '1']].forEach(([sel, k, conv]) =>
   document.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => { CSET[k] = conv(b.dataset.v); store.set('jazira.cset', CSET); renderClassPanel(); }));
-$('#classStart').onclick = () => startClass(null);
+$('#classStart').onclick = beginClass;
+$('#formShuffle').onclick = () => openForm(formGroups.flat());
+$('#formClose').onclick = () => { $('#formDlg').hidden = true; };
+$('#formGo').onclick = () => { $('#formDlg').hidden = true; startClass(newRun(null, formGroups)); };
 $('#resumeGo').onclick = () => { const run = store.get('jazira.classRun', null); if (run) startClass(run); };
 $('#resumeDrop').onclick = () => { store.del('jazira.classRun'); renderResume(); };
 
 function setMode(m) {
   mode = m;
   $('#classPanel').hidden = m !== 'class'; $('#soloPanel').hidden = m !== 'solo';
-  $('#stepsClass').hidden = m !== 'class'; $('#stepsSolo').hidden = m !== 'solo';
+  $('#stepsClass').hidden = !(m === 'class' && !CSET.team); $('#stepsTeam').hidden = !(m === 'class' && CSET.team);
+  $('#stepsSolo').hidden = m !== 'solo';
   document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { setMode(b.dataset.mode); store.set('jazira.mode', b.dataset.mode); });
@@ -1173,6 +1221,8 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => { setMode(b.da
 let CL = null, CV = null, craf = 0, clast = 0, bannerT = 0;
 const ccv = $('#ccv'), cctx = ccv.getContext('2d');
 const aliveS = () => CL.students.filter(s => s.alive && !s.absent);
+const isTeam = () => !!(CL && CL.mode === 'team');
+const isOver = () => isTeam() ? CL.teams.filter(t => !t.out).length <= 1 : aliveS().length <= 1;
 const dmgFor = r => r > CL.N ? 200 : CL.N <= 1 ? 100 : Math.round(35 + 65 * (r - 1) / (CL.N - 1));
 const stormFor = r => r > CL.N ? 140 : Math.round(lerp(1000, 200, (r - 1) / Math.max(1, CL.N - 1)));
 const roundName = r => r > CL.N ? 'جولة حاسمة' : r === CL.N ? 'الدائرة الأخيرة' : `الجولة ${r} من ${CL.N}`;
@@ -1180,34 +1230,143 @@ const persist = () => { if (CL) store.set('jazira.classRun', CL); };
 const rosterShown = () => vw > 900;
 const cFit = () => Math.min((vw - (rosterShown() ? 330 : 0) - 30) / 1900, (vh - 150) / 1900);
 
-function startClass(run) {
-  if (!run) {
-    const c = selClass(), names = c ? c.names : [], err = $('#classErr');
-    if (names.length < 2) { err.textContent = 'تحتاج قائمة الفصل إلى اسمين على الأقل.'; err.hidden = false; $('#classNames').focus(); return; }
-    const key = currentSubj(), sub = subjOf(key), a = rnd(0, 6.28), off = rnd(0, 130);
-    run = {
-      v: 1, className: c.name || 'الفصل', lessonName: sub.name, seed: rnd(0, 6.28),
-      pool: sub.qs.map(q => ({ q: q.q, a: q.a.slice(), ex: q.ex || '', d: q.d || 0 })),
-      N: CSET.rounds, time: CSET.time, reboot: CSET.reboot, round: 1, queue: [], cur: null, use: {}, lastQ: -1,
-      outOrder: [], log: [], done: false, dropped: false, sc: { x: C + Math.cos(a) * off, y: C + Math.sin(a) * off },
-      students: names.map((n, i) => ({ id: i, name: n, hp: 100, sh: 0, alive: true, absent: false, place: 0, rebootUsed: false, back: false, correct: 0, total: 0, misses: [], col: COLS[i % COLS.length] }))
-    };
-    run.queue = shuffle(run.students.map(s => s.id));
+function beginClass() {
+  const c = selClass(), names = c ? c.names : [], err = $('#classErr'), min = CSET.team ? 4 : 2;
+  $('#cEnd').hidden = true; $('#lobby').hidden = false;
+  if (names.length < min) { err.textContent = CSET.team ? 'تحتاج الفرق إلى أربعة أسماء على الأقل.' : 'تحتاج قائمة الفصل إلى اسمين على الأقل.'; err.hidden = false; $('#classNames').focus(); return; }
+  err.hidden = true;
+  if (CSET.team) openForm(names); else startClass(newRun(names, null));
+}
+function openForm(names) {
+  const k = clamp(CSET.teams, 2, Math.min(6, Math.floor(names.length / 2)));
+  formGroups = Array.from({ length: k }, () => []);
+  shuffle(names.slice()).forEach((n, i) => formGroups[i % k].push(n));
+  renderForm(true); $('#formDlg').hidden = false;
+}
+function renderForm(anim) {
+  const k = formGroups.length;
+  $('#fTeams').innerHTML = formGroups.map((g, ti) => `<div class="fteam" style="--tc:${TEAM_DEF[ti][1]}"><h3>فريق ${TEAM_DEF[ti][0]}<small>${g.length}</small></h3><div class="fchips${anim ? ' anim' : ''}">${g.map((n, j) => `<button type="button" data-t="${ti}" data-j="${j}" style="--d:${(ti + j * k) * 45}ms">${esc(n)}</button>`).join('')}</div></div>`).join('');
+  $('#fTeams').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const t = +b.dataset.t, n = formGroups[t].splice(+b.dataset.j, 1)[0];
+    formGroups[(t + 1) % k].push(n); renderForm(false);
+  });
+  $('#formGo').disabled = formGroups.filter(g => g.length).length < 2;
+  $('#formMsg').textContent = formGroups.some(g => !g.length) ? 'الفريق الذي لا طالبات فيه سيُستبعد.' : '';
+}
+function mkStudent(id, name, col, tm) {
+  return { id, name, hp: 100, sh: 0, alive: true, down: false, absent: false, place: 0, rebootUsed: false, back: false, correct: 0, total: 0, misses: [], col, tm };
+}
+function newRun(names, groups) {
+  const c = selClass(), sub = subjOf(currentSubj()), a = rnd(0, 6.28), off = rnd(0, 130);
+  const run = {
+    v: 2, mode: groups ? 'team' : 'solo', attack: CSET.attack, className: (c && c.name) || 'الفصل', lessonName: sub.name, seed: rnd(0, 6.28),
+    pool: sub.qs.map(q => ({ q: q.q, a: q.a.slice(), ex: q.ex || '', d: q.d || 0 })),
+    N: CSET.rounds, time: CSET.time, reboot: !groups && CSET.reboot, round: 1, queue: [], cur: null, use: {}, lastQ: -1,
+    outOrder: [], teamOut: [], rescues: 0, log: [], done: false, dropped: false, sc: { x: C + Math.cos(a) * off, y: C + Math.sin(a) * off },
+    students: [], teams: []
+  };
+  if (groups) groups.forEach((g, ti) => {
+    if (!g.length) return;
+    const t = { id: run.teams.length, name: TEAM_DEF[ti][0], col: TEAM_DEF[ti][1], members: [], out: false, place: 0 };
+    run.teams.push(t);
+    g.forEach(n => { const id = run.students.length; run.students.push(mkStudent(id, n, t.col, t.id)); t.members.push(id); });
+  });
+  else names.forEach((n, i) => run.students.push(mkStudent(i, n, COLS[i % COLS.length], -1)));
+  run.queue = buildQueue(run);
+  return run;
+}
+function buildQueue(run) {
+  if (run.mode !== 'team') return shuffle(run.students.filter(s => s.alive && !s.absent).map(s => s.id));
+  // Teams take turns: one student from each team, then the next one, so no team waits long.
+  const lists = shuffle(run.teams.filter(t => !t.out).map(t => shuffle(t.members.filter(id => !run.students[id].absent))));
+  const q = [];
+  for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (i < l.length) q.push(l[i]); });
+  return q;
+}
+function checkWipe(t) {
+  const m = t.members.map(id => CL.students[id]).filter(s => !s.absent);
+  if (t.out || m.some(s => !s.down)) return false;
+  t.out = true; m.forEach(s => { s.alive = false; }); CL.teamOut.push(t.id);
+  t.place = CL.teams.filter(x => !x.out).length + 1;
+  CL.queue = CL.queue.filter(id => CL.students[id].tm !== t.id);
+  cFeed(`أُقصي فريق ${t.name} · #${t.place}`); setTimeout(() => tone([300, 200, 120], .16, 'sawtooth', .06), 250);
+  return true;
+}
+function attack(s) {
+  const targets = CL.teams.filter(t => !t.out && t.id !== s.tm).flatMap(t => t.members.map(id => CL.students[id]).filter(x => !x.absent && !x.down));
+  if (!targets.length) return '';
+  const v = pick(targets), ft = CL.teams[v.tm], dmg = 25, a = Math.min(v.sh, dmg);
+  v.sh -= a; v.hp = Math.max(0, v.hp - (dmg - a));
+  CV.pendingShot = { from: s.id, to: v.id };
+  let txt = `أصابت ${s.name} ${v.name} من فريق ${ft.name}: −${dmg}${a ? ` (امتص الدرع ${a})` : ''}`;
+  if (v.hp <= 0) {
+    v.down = true; v.sh = 0; cFeed(`${s.name} أسقطت ${v.name}`);
+    txt += `، فسقطت ${v.name} مصابة`;
+    if (checkWipe(ft)) txt += `، وأُقصي فريق ${ft.name}`;
   }
+  return txt + '.';
+}
+function teamOutcome(s, ok, answered) {
+  const t = CL.teams[s.tm];
+  if (ok) {
+    sfx.ok(); setTimeout(sfx.chest, 250);
+    if (s.down) { s.down = false; s.hp = 30; CL.rescues++; cFeed(`${s.name} نهضت من جديد`, true); return ['نهضت من جديد!', `أجابت ${s.name} صحيحًا فعادت إلى القتال بـ 30 صحة.`]; }
+    const g = Math.min(25, 100 - s.sh); s.sh += g;
+    const k = t.members.map(id => CL.students[id]).find(x => x.down && !x.absent);
+    if (k) {
+      k.down = false; k.hp = 30; CL.rescues++; cFeed(`${s.name} أنقذت ${k.name}`, true);
+      return ['إنقاذ!', `أنقذت ${s.name} زميلتها ${k.name} فعادت بـ 30 صحة${g ? ` · درع ${s.name} +${g}` : ''}.`];
+    }
+    if (CL.attack) { const hit = attack(s); return ['إجابة صحيحة!', (hit || 'لا يوجد هدف متاح الآن.') + (g ? ` درع ${s.name} +${g}` : '')]; }
+    return ['إجابة صحيحة!', g ? `فتحت ${s.name} صندوقًا: +${g} درع` : `درع ${s.name} ممتلئ بالكامل!`];
+  }
+  const late = answered ? 'إجابة خاطئة' : 'انتهى الوقت';
+  sfx.bad();
+  if (s.down) return [late, `ما زالت ${s.name} مصابة، ويمكن لزميلاتها في فريق ${t.name} إنقاذها.`];
+  const dmg = dmgFor(CL.round), a = Math.min(s.sh, dmg);
+  s.sh -= a; s.hp = Math.max(0, s.hp - (dmg - a)); sfx.hit();
+  if (s.hp > 0) return [late, `−${dmg}${a ? ` (امتص الدرع ${a})` : ''} · صحة ${s.name} الآن ${s.hp}`];
+  s.down = true; s.sh = 0; cFeed(`سقطت ${s.name} مصابة`);
+  if (checkWipe(t)) return ['أُقصي الفريق', `سقطت ${s.name}، وسقطت معها كل طالبات فريق ${t.name}، فأُقصي الفريق في المركز #${t.place}.`];
+  return ['سقطت مصابة', `${s.name} لم تخرج من اللعب: إجابة صحيحة من زميلاتها في فريق ${t.name} تنقذها.`];
+}
+function teamRanking() {
+  const win = CL.teams.filter(t => !t.out), out = CL.teamOut.slice().reverse().map(id => CL.teams[id]);
+  return win.map(t => ({ t, place: 1 })).concat(out.map((t, i) => ({ t, place: win.length + i + 1 })));
+}
+function startClass(run) {
+  if (!run) { beginClass(); return; }
   CL = run;
   if (CL.cur && CL.cur.done) CL.cur = null;
   persist();
   G = { mode: 'off', keys: {} }; genWorld(CL.seed); resize();
-  CV = { cam: { x: C, y: C, s: cFit() }, focus: null, timer: null, phase: CL.dropped ? 'idle' : 'drop', storm: { r: stormFor(CL.round), tr: stormFor(CL.round) }, pos: [] };
-  const n = CL.students.length, minD = clamp(1150 / Math.sqrt(n), 85, 210), pts = [];
-  CL.students.forEach(() => {
-    let p;
-    for (let k = 0; k < 80; k++) {
-      p = islandPoint(90);
-      if (Math.hypot(p.x - CL.sc.x, p.y - CL.sc.y) < Math.min(CV.storm.r, 900) * .82 && pts.every(q => Math.hypot(q.x - p.x, q.y - p.y) > minD)) break;
+  CV = { cam: { x: C, y: C, s: cFit() }, focus: null, timer: null, shot: null, pendingShot: null, phase: CL.dropped ? 'idle' : 'drop', storm: { r: stormFor(CL.round), tr: stormFor(CL.round) }, pos: [] };
+  const n = CL.students.length, R0 = Math.min(CV.storm.r, 900) * .82, pts = new Array(n);
+  const inZone = p => Math.hypot(p.x - CL.sc.x, p.y - CL.sc.y) < R0;
+  if (isTeam()) {
+    // A squad lands together: each team gets its own spot and its members gather around it.
+    const centers = [];
+    CL.teams.forEach(t => {
+      let c;
+      for (let k = 0; k < 80; k++) { c = islandPoint(180); if (inZone(c) && centers.every(q => Math.hypot(q.x - c.x, q.y - c.y) > 420)) break; }
+      centers.push(c);
+      t.members.forEach((id, j) => {
+        let p;
+        for (let k = 0; k < 40; k++) {
+          const a = rnd(0, 6.28), d = rnd(50, 150); p = { x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d };
+          if (onIsland(p.x, p.y, 40) && t.members.slice(0, j).every(o => Math.hypot(pts[o].x - p.x, pts[o].y - p.y) > 55)) break;
+        }
+        pts[id] = p;
+      });
+    });
+  } else {
+    const minD = clamp(1150 / Math.sqrt(n), 85, 210);
+    for (let i = 0; i < n; i++) {
+      let p;
+      for (let k = 0; k < 80; k++) { p = islandPoint(90); if (inZone(p) && pts.slice(0, i).every(q => Math.hypot(q.x - p.x, q.y - p.y) > minD)) break; }
+      pts[i] = p;
     }
-    pts.push(p);
-  });
+  }
   CV.pos = pts.map(p => ({ x: p.x, y: p.y, tx: p.x, ty: p.y, face: rnd(0, 6.28), drop: null }));
   if (!CL.dropped) {
     const y0 = rnd(500, 1500);
@@ -1229,25 +1388,37 @@ function exitClass() {
   renderLobby(); renderResume(); scrollTo(0, 0);
 }
 function updateCHud() {
-  const al = aliveS().length, tot = CL.students.filter(s => !s.absent).length;
   $('#cLesson').textContent = CL.lessonName;
   $('#cClass').textContent = `${CL.className} · ${roundName(CL.round)}`;
-  $('#cAlive').textContent = al; $('#cAliveOf').textContent = `من ${tot} متبقية`;
+  if (isTeam()) { $('#cAlive').textContent = CL.teams.filter(t => !t.out).length; $('#cAliveOf').textContent = `من ${CL.teams.length} فرق متبقية`; }
+  else { $('#cAlive').textContent = aliveS().length; $('#cAliveOf').textContent = `من ${CL.students.filter(s => !s.absent).length} متبقية`; }
   $('#cDmg').textContent = `ضرر الخطأ ${dmgFor(CL.round)}`;
   $('#cNext').disabled = CV.phase !== 'idle';
   $('#cNextT').textContent = CL.queue.length ? 'اختيار الطالبة التالية' : CL.round >= CL.N ? 'إنهاء الجولة' : 'بدء الجولة التالية';
   $('#cLeft').textContent = CV.phase === 'drop' ? 'الطالبات يهبطن على الجزيرة…' : CL.queue.length ? `بقي في هذه الجولة ${CL.queue.length}` : 'انتهت هذه الجولة';
 }
 function renderRoster() {
-  const list = CL.students.filter(s => !s.absent);
-  const alive = list.filter(s => s.alive).sort((a, b) => (b.hp + b.sh) - (a.hp + a.sh));
-  const out = CL.outOrder.slice().reverse().map(id => CL.students[id]).filter(s => !s.alive && !s.absent);
   const curId = CL.cur && CV.phase !== 'roulette' ? CL.cur.id : -1;
-  const row = s => `<div class="crow${s.alive ? '' : ' out'}${s.id === curId ? ' cur' : ''}"><span class="dot" style="background:${s.col}"></span><b>${esc(s.name)}</b><small>${s.alive ? `${s.hp}${s.sh ? ' + ' + s.sh : ''}` : `#${s.place}`}</small>${s.alive ? `<div class="mb"><div class="mbar sh"><span style="width:${s.sh}%"></span></div><div class="mbar hp"><span style="width:${s.hp}%"></span></div></div>` : ''}</div>`;
-  $('#cRoster').innerHTML = `<h3>في المعركة (${alive.length})</h3>${alive.map(row).join('')}${out.length ? `<h3>المُقصيات (${out.length})</h3>${out.map(row).join('')}` : ''}<button class="btn ghost endnow" id="cEndNow" type="button">إنهاء التقويم وعرض النتائج</button>`;
+  const bars = s => `<div class="mb"><div class="mbar sh"><span style="width:${s.sh}%"></span></div><div class="mbar hp"><span style="width:${s.hp}%"></span></div></div>`;
+  const row = s => {
+    const st = !s.alive ? `#${isTeam() ? CL.teams[s.tm].place : s.place}` : s.down ? 'مصابة' : `${s.hp}${s.sh ? ' + ' + s.sh : ''}`;
+    return `<div class="crow${s.alive ? '' : ' out'}${s.alive && s.down ? ' down' : ''}${s.id === curId ? ' cur' : ''}"><span class="dot" style="background:${s.col}"></span><b>${esc(s.name)}</b><small>${st}</small>${s.alive && !s.down ? bars(s) : ''}</div>`;
+  };
+  let html;
+  if (isTeam()) {
+    const mem = t => t.members.map(id => CL.students[id]).filter(s => !s.absent);
+    const power = t => mem(t).reduce((a, s) => a + (s.down ? 0 : s.hp + s.sh), 0);
+    const order = CL.teams.filter(t => !t.out).sort((a, b) => power(b) - power(a)).concat(CL.teamOut.slice().reverse().map(id => CL.teams[id]));
+    html = order.map(t => `<h3 class="thead" style="--tc:${t.col}">فريق ${esc(t.name)}<span>${t.out ? `أُقصي · #${t.place}` : `واقفات ${mem(t).filter(s => !s.down).length} من ${mem(t).length}`}</span></h3>${mem(t).map(row).join('')}`).join('');
+  } else {
+    const alive = CL.students.filter(s => !s.absent && s.alive).sort((a, b) => (b.hp + b.sh) - (a.hp + a.sh));
+    const out = CL.outOrder.slice().reverse().map(id => CL.students[id]).filter(s => !s.alive && !s.absent);
+    html = `<h3>في المعركة (${alive.length})</h3>${alive.map(row).join('')}${out.length ? `<h3>المُقصيات (${out.length})</h3>${out.map(row).join('')}` : ''}`;
+  }
+  $('#cRoster').innerHTML = html + '<button class="btn ghost endnow" id="cEndNow" type="button">إنهاء التقويم وعرض النتائج</button>';
   $('#cEndNow').onclick = e => {
     const b = e.currentTarget;
-    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'اضغط مجددًا لتتويج المتبقيات'; return; }
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = isTeam() ? 'اضغط مجددًا لتتويج الفرق المتبقية' : 'اضغط مجددًا لتتويج المتبقيات'; return; }
     finishClass();
   };
 }
@@ -1268,13 +1439,15 @@ function roundBanner(reb) {
 function cNext() {
   if (!CL || CV.phase !== 'idle') return;
   if (!CL.queue.length) { endRound(); return; }
-  const id = CL.queue.shift(), s = CL.students[id];
-  if (s.absent || (!s.alive && s.rebootUsed)) { persist(); updateCHud(); cNext(); return; }
-  CL.cur = { id, reboot: !s.alive, qi: -1, opts: null, done: false };
+  const id = CL.queue.shift(), s = CL.students[id], tm = isTeam() ? CL.teams[s.tm] : null;
+  if (s.absent || (tm ? tm.out : (!s.alive && s.rebootUsed))) { persist(); updateCHud(); cNext(); return; }
+  CL.cur = { id, reboot: !tm && !s.alive, qi: -1, opts: null, done: false };
   persist();
   CV.phase = 'roulette'; updateCHud();
-  const names = CL.students.filter(x => !x.absent && (x.alive || x.id === id)).map(x => x.name);
-  const box = $('#roul'), el = $('#rName');
+  const names = tm ? tm.members.map(x => CL.students[x]).filter(x => !x.absent).map(x => x.name)
+    : CL.students.filter(x => !x.absent && (x.alive || x.id === id)).map(x => x.name);
+  const box = $('#roul'), el = $('#rName'), lab = $('#roulLab');
+  lab.textContent = tm ? `دور فريق ${tm.name}` : 'الطالبة التالية'; lab.style.color = tm ? tm.col : '';
   el.classList.remove('landed'); box.hidden = false;
   let delay = 45, last = '';
   const step = () => {
@@ -1306,14 +1479,21 @@ function cqVitals(s) {
 }
 function openCQ() {
   if (!CL || !CL.cur || $('#cls').hidden) return;
-  const c = CL.cur, s = CL.students[c.id];
+  const c = CL.cur, s = CL.students[c.id], tm = isTeam() ? CL.teams[s.tm] : null;
   if (c.qi < 0) { c.qi = pickQ(); c.opts = shuffle(CL.pool[c.qi].a.map((t, i) => ({ t, ok: i === 0 }))); persist(); }
   const q = CL.pool[c.qi];
   CV.phase = 'question'; CV.focus = c.id; updateCHud(); renderRoster();
-  $('#cqHead').className = 'qhead cqhead' + (c.reboot ? ' reboot' : '');
-  $('#cqTag').textContent = c.reboot ? 'شاحنة الإحياء · فرصة العودة' : roundName(CL.round);
+  const head = $('#cqHead');
+  head.className = 'qhead cqhead' + (c.reboot ? ' reboot' : '');
+  head.style.background = tm ? `linear-gradient(90deg, ${shade(tm.col, -.18)}, ${tm.col})` : '';
+  head.style.color = tm ? '#1B1300' : '';
+  $('#cqTag').textContent = c.reboot ? 'شاحنة الإحياء · فرصة العودة' : tm ? `فريق ${tm.name} · ${roundName(CL.round)}${s.down ? ' · مصابة' : ''}` : roundName(CL.round);
   $('#cqName').textContent = s.name; cqVitals(s);
-  $('#cqMeta').innerHTML = `<span>${esc(CL.lessonName)}</span>${q.d ? `<span>${['', 'سهل', 'متوسط', 'متقدم'][q.d]}</span>` : ''}<span>${c.reboot ? 'الإجابة الصحيحة تعيدها بـ 50 صحة' : `ضرر الخطأ ${dmgFor(CL.round)}`}</span>`;
+  const rule = c.reboot ? 'الإجابة الصحيحة تعيدها بـ 50 صحة'
+    : tm && s.down ? 'الإجابة الصحيحة تُنهضها بـ 30 صحة'
+    : tm ? `صحيحة: ${CL.attack ? 'تضرب فريقًا منافسًا' : 'درع لها'} · خطأ: −${dmgFor(CL.round)}`
+    : `ضرر الخطأ ${dmgFor(CL.round)}`;
+  $('#cqMeta').innerHTML = `<span>${esc(CL.lessonName)}</span>${q.d ? `<span>${['', 'سهل', 'متوسط', 'متقدم'][q.d]}</span>` : ''}<span>${rule}</span>`;
   $('#cqText').innerHTML = fmtQ(q.q);
   const box = $('#cqOpts'), L = ['أ', 'ب', 'ج', 'د'];
   box.innerHTML = '';
@@ -1339,7 +1519,8 @@ function canswer(i) {
   CL.log.push({ qi: c.qi, ok, sid: s.id, round: CL.round });
   [...$('#cqOpts').children].forEach((b, j) => { b.disabled = true; if (c.opts[j].ok) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
   let title, line;
-  if (c.reboot) {
+  if (isTeam()) [title, line] = teamOutcome(s, ok, !!o);
+  else if (c.reboot) {
     s.rebootUsed = true;
     if (ok) {
       s.alive = true; s.hp = 50; s.sh = 0; s.place = 0; s.back = true;
@@ -1376,8 +1557,9 @@ function canswer(i) {
 function cContinue() {
   if (!CL || !CL.cur || !CL.cur.done) return;
   CL.cur = null; CV.focus = null; CV.phase = 'idle'; $('#cq').hidden = true;
+  if (CV.pendingShot) { CV.shot = Object.assign({ t0: performance.now() / 1000 + .35 }, CV.pendingShot); CV.pendingShot = null; }
   persist(); renderRoster(); updateCHud();
-  if (aliveS().length <= 1) { setTimeout(finishClass, 500); return; }
+  if (isOver()) { setTimeout(finishClass, CV.shot ? 1700 : 500); return; }
   if (!CL.queue.length) endRound();
   else $('#cNext').focus({ preventScroll: true });
 }
@@ -1386,26 +1568,34 @@ $('#cqSkip').onclick = e => {
   if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'تأكيد الاستبعاد'; return; }
   const s = CL.students[c.id]; s.absent = true; s.alive = false;
   CL.queue = CL.queue.filter(x => x !== s.id); CL.outOrder = CL.outOrder.filter(x => x !== s.id);
+  if (isTeam()) checkWipe(CL.teams[s.tm]);
   CL.cur = null; CV.focus = null; CV.timer = null; CV.phase = 'idle'; $('#cq').hidden = true;
   cFeed(`استُبعدت ${s.name} من هذا التقويم`);
   persist(); renderRoster(); updateCHud();
-  if (aliveS().length <= 1) setTimeout(finishClass, 500);
+  if (isOver()) setTimeout(finishClass, 500);
   else if (!CL.queue.length) endRound();
 };
 function endRound() {
   if (CL.round >= CL.N) {
-    const n = aliveS().length;
+    const team = isTeam(), n = team ? CL.teams.filter(t => !t.out).length : aliveS().length;
     $('#cdT').textContent = CL.round > CL.N ? 'انتهت الجولة الحاسمة' : 'انتهت الدائرة الأخيرة';
-    $('#cdP').textContent = `صمدت ${n} ${n <= 10 ? 'طالبات' : 'طالبة'} حتى الآن. في الجولة الحاسمة تُقصي أي إجابة خاطئة صاحبتها مهما كان درعها، أو يمكن إنهاء التقويم وتتويج المتبقيات معًا.`;
+    $('#cdP').textContent = team
+      ? `بقي ${n === 2 ? 'فريقان' : n + ' فرق'} في المعركة. في الجولة الحاسمة تُسقط أي إجابة خاطئة صاحبتها مهما كان درعها، أو يمكن إنهاء التقويم وتتويج الفرق المتبقية معًا.`
+      : `صمدت ${n} ${n <= 10 ? 'طالبات' : 'طالبة'} حتى الآن. في الجولة الحاسمة تُقصي أي إجابة خاطئة صاحبتها مهما كان درعها، أو يمكن إنهاء التقويم وتتويج المتبقيات معًا.`;
+    $('#cdEnd').textContent = team ? 'إنهاء وتتويج الفرق المتبقية' : 'إنهاء وتتويج المتبقيات';
     $('#cDecide').hidden = false; $('#cdMore').focus({ preventScroll: true });
     return;
   }
   CL.round++; setupRound();
 }
 function setupRound() {
-  const al = aliveS().map(s => s.id);
-  const reb = CL.reboot && CL.round < CL.N ? CL.students.filter(s => !s.alive && !s.absent && !s.rebootUsed).map(s => s.id) : [];
-  CL.queue = shuffle(al.concat(reb)); persist();
+  let reb = [];
+  if (isTeam()) CL.queue = buildQueue(CL);
+  else {
+    reb = CL.reboot && CL.round < CL.N ? CL.students.filter(s => !s.alive && !s.absent && !s.rebootUsed).map(s => s.id) : [];
+    CL.queue = shuffle(aliveS().map(s => s.id).concat(reb));
+  }
+  persist();
   CV.storm.tr = stormFor(CL.round);
   aliveS().forEach(s => {
     const p = CV.pos[s.id];
@@ -1490,6 +1680,13 @@ function crender(now) {
       c.strokeStyle = '#FF4D6A'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 7, y - 7); c.lineTo(x + 7, y + 7); c.moveTo(x + 7, y - 7); c.lineTo(x - 7, y + 7); c.stroke();
       c.globalAlpha = 1; label(c, s.name, x, y - 24, cam.s, '#AAB3C5', 12); return;
     }
+    if (s.down) {
+      if (CV.focus === i) { c.strokeStyle = `rgba(255,210,58,${.5 + .5 * pulse})`; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 30 + 6 * pulse, 0, 7); c.stroke(); }
+      c.globalAlpha = .7; drawUnit(c, x, y, p.face + 1.4, '#8A93A6', s.col, '#E8B48A', null); c.globalAlpha = 1;
+      c.fillStyle = '#FF4D6A'; c.beginPath(); c.arc(x + 16, y - 16, 9, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(x + 14.5, y - 22, 3, 12); c.fillRect(x + 10, y - 17.5, 12, 3);
+      label(c, s.name, x, y - 32, cam.s, '#FFB4C0', CV.focus === i ? 17 : 13); return;
+    }
     if (CV.focus === i) { c.strokeStyle = `rgba(255,210,58,${.5 + .5 * pulse})`; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 30 + 6 * pulse, 0, 7); c.stroke(); }
     if (glide > 0) {
       c.save(); c.translate(x, y); const sc = 1 + glide * 1.2; c.scale(sc, sc);
@@ -1499,6 +1696,16 @@ function crender(now) {
     drawUnit(c, x, y, p.face, s.col, '#1B2340', '#E8B48A', null);
     if (!p.drop || p.drop.t >= .85) label(c, s.name, x, y - 30, cam.s, CV.focus === i ? '#FFD23A' : '#fff', CV.focus === i ? 17 : 14);
   });
+  if (CV.shot) {
+    const k = (now - CV.shot.t0) / 1.2, a = CV.pos[CV.shot.from], b = CV.pos[CV.shot.to];
+    if (k > 1) CV.shot = null;
+    else if (k >= 0) {
+      const e = Math.min(1, k * 2.5), hx = lerp(a.x, b.x, e), hy = lerp(a.y, b.y, e);
+      c.strokeStyle = `rgba(255,226,107,${1 - k})`; c.lineWidth = 7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(hx, hy); c.stroke();
+      if (e >= 1) { c.strokeStyle = `rgba(255,120,90,${1 - k})`; c.lineWidth = 5; c.beginPath(); c.arc(b.x, b.y, 20 + 50 * k, 0, 7); c.stroke(); }
+    }
+  }
   if (CV.phase === 'drop' && CV.ship && CV.ship.t < CV.ship.dur + .6) {
     const sh = CV.ship, k = clamp(sh.t / sh.dur, 0, 1.2);
     c.save(); c.translate(lerp(sh.x0, sh.x1, k), lerp(sh.y0, sh.y1, k)); c.rotate(Math.atan2(sh.y1 - sh.y0, sh.x1 - sh.x0));
@@ -1512,6 +1719,8 @@ function crender(now) {
 
 /* ---------- class results ---------- */
 function ranking() {
+  if (isTeam()) return teamRanking().flatMap(r => r.t.members.map(id => CL.students[id]).filter(s => !s.absent)
+    .sort((a, b) => b.correct - a.correct).map(s => ({ s, place: r.place, t: r.t })));
   const winners = CL.students.filter(s => !s.absent && s.alive);
   const out = CL.outOrder.slice().reverse().map(id => CL.students[id]).filter(s => !s.absent && !s.alive);
   return winners.map(s => ({ s, place: 1 })).concat(out.map((s, i) => ({ s, place: winners.length + i + 1 })));
@@ -1526,18 +1735,35 @@ function finishClass() {
   renderEnd(); $('#cEnd').hidden = false; scrollTo(0, 0); sfx.win();
 }
 function renderEnd() {
-  const rows = ranking(), win = rows.filter(r => r.place === 1).map(r => r.s.name);
+  const team = isTeam(), rows = ranking();
   const tot = rows.reduce((a, r) => a + r.s.total, 0), cor = rows.reduce((a, r) => a + r.s.correct, 0);
+  const H = [130, 96, 72], colr = ['#FFD23A', '#C9D3E6', '#E3A367'], podOrder = [1, 0, 2];
   $('#ceHero').className = 'res-hero';
-  $('#ceHero').innerHTML = `${CROWN}<p class="eyebrow">تاج النصر</p><div class="winners">${win.map(esc).join(' · ') || '—'}</div><p>${esc(CL.className)} · ${esc(CL.lessonName)}</p>`;
-  const top = rows.slice(0, 3), H = [130, 96, 72], colr = ['#FFD23A', '#C9D3E6', '#E3A367'];
-  const podOrder = [1, 0, 2].filter(i => top[i]);
-  $('#cePod').hidden = rows.length < 3 || win.length > 1;
-  $('#cePod').innerHTML = podOrder.map(i => `<div class="pod"><b>${esc(top[i].s.name)}</b><div style="height:${H[i]}px;background:${colr[i]}">${top[i].place}</div></div>`).join('');
-  $('#ceTiles').innerHTML = [[rows.length, 'طالبة شاركت'], [pct(cor, tot) + '%', 'دقة الفصل'], [CL.log.length, 'سؤالًا طُرح'], [rows.filter(r => r.s.back).length, 'عادت عبر الإحياء']]
+  if (team) {
+    const tr = teamRanking(), win = tr.filter(r => r.place === 1).map(r => r.t);
+    const names = t => t.members.map(id => CL.students[id]).filter(s => !s.absent).map(s => esc(s.name)).join('، ');
+    $('#ceHero').innerHTML = `${CROWN}<p class="eyebrow">تاج النصر</p><div class="winners">${win.map(t => 'فريق ' + esc(t.name)).join(' · ')}</div><p>${win.map(names).join(' — ')}</p><p>${esc(CL.className)} · ${esc(CL.lessonName)}</p>`;
+    const top = tr.slice(0, 3);
+    $('#cePod').hidden = tr.length < 3 || win.length > 1;
+    $('#cePod').innerHTML = podOrder.filter(i => top[i]).map(i => `<div class="pod"><b>فريق ${esc(top[i].t.name)}</b><div style="height:${H[i]}px;background:${top[i].t.col}">${top[i].place}</div></div>`).join('');
+  } else {
+    const win = rows.filter(r => r.place === 1).map(r => r.s.name), top = rows.slice(0, 3);
+    $('#ceHero').innerHTML = `${CROWN}<p class="eyebrow">تاج النصر</p><div class="winners">${win.map(esc).join(' · ') || '—'}</div><p>${esc(CL.className)} · ${esc(CL.lessonName)}</p>`;
+    $('#cePod').hidden = rows.length < 3 || win.length > 1;
+    $('#cePod').innerHTML = podOrder.filter(i => top[i]).map(i => `<div class="pod"><b>${esc(top[i].s.name)}</b><div style="height:${H[i]}px;background:${colr[i]}">${top[i].place}</div></div>`).join('');
+  }
+  const last = team ? [CL.rescues || 0, 'عملية إنقاذ'] : [rows.filter(r => r.s.back).length, 'عادت عبر الإحياء'];
+  $('#ceTiles').innerHTML = [[rows.length, 'طالبة شاركت'], [pct(cor, tot) + '%', 'دقة الفصل'], [CL.log.length, 'سؤالًا طُرح'], last]
     .map(t => `<div class="tile"><b class="num">${t[0]}</b><span>${t[1]}</span></div>`).join('');
-  $('#ceTable').innerHTML = `<table><thead><tr><th>المركز</th><th>الطالبة</th><th>صحيحة</th><th>الدقة</th><th>النتيجة</th></tr></thead><tbody>${rows.map(r =>
-    `<tr><td>#${r.place}</td><td>${esc(r.s.name)}</td><td>${r.s.correct} / ${r.s.total}</td><td>${pct(r.s.correct, r.s.total)}%</td><td${r.place === 1 ? ' class="tag-win"' : ''}>${r.place === 1 ? 'تاج النصر' : 'أُقصيت'}${r.s.back ? ' · عادت مرة' : ''}</td></tr>`).join('')}</tbody></table>`;
+  if (team) {
+    const tRows = teamRanking().map(r => { const m = r.t.members.map(id => CL.students[id]).filter(s => !s.absent); const c = m.reduce((a, s) => a + s.correct, 0), n = m.reduce((a, s) => a + s.total, 0); return `<tr><td>#${r.place}</td><td><span class="dot" style="background:${r.t.col}"></span> فريق ${esc(r.t.name)}</td><td>${m.length}</td><td>${c} / ${n}</td><td>${pct(c, n)}%</td></tr>`; }).join('');
+    $('#ceTable').innerHTML = `<table><thead><tr><th>المركز</th><th>الفريق</th><th>الطالبات</th><th>صحيحة</th><th>الدقة</th></tr></thead><tbody>${tRows}</tbody></table>
+      <h3 class="glab tsub">الطالبات</h3><table><thead><tr><th>مركز الفريق</th><th>الطالبة</th><th>الفريق</th><th>صحيحة</th><th>الدقة</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>#${r.place}</td><td>${esc(r.s.name)}</td><td>${esc(r.t.name)}</td><td>${r.s.correct} / ${r.s.total}</td><td>${pct(r.s.correct, r.s.total)}%</td></tr>`).join('')}</tbody></table>`;
+  } else {
+    $('#ceTable').innerHTML = `<table><thead><tr><th>المركز</th><th>الطالبة</th><th>صحيحة</th><th>الدقة</th><th>النتيجة</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>#${r.place}</td><td>${esc(r.s.name)}</td><td>${r.s.correct} / ${r.s.total}</td><td>${pct(r.s.correct, r.s.total)}%</td><td${r.place === 1 ? ' class="tag-win"' : ''}>${r.place === 1 ? 'تاج النصر' : 'أُقصيت'}${r.s.back ? ' · عادت مرة' : ''}</td></tr>`).join('')}</tbody></table>`;
+  }
   const qs = {};
   CL.log.forEach(l => { const o = qs[l.qi] || (qs[l.qi] = { n: 0, ok: 0 }); o.n++; if (l.ok) o.ok++; });
   const hard = Object.entries(qs).map(([qi, o]) => ({ q: CL.pool[qi], ...o })).filter(x => x.ok < x.n).sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n).slice(0, 6);
@@ -1550,9 +1776,13 @@ function renderEnd() {
 }
 function resultsTable(sep) {
   const cell = v => { const s = String(v); return sep === ',' && /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = ['المركز', 'الطالبة', 'إجابات صحيحة', 'عدد الأسئلة', 'الدقة %', 'النتيجة'];
-  return [head].concat(ranking().map(r => [r.place, plain(r.s.name), r.s.correct, r.s.total, pct(r.s.correct, r.s.total), r.place === 1 ? 'تاج النصر' : 'أُقصيت']))
-    .map(row => row.map(cell).join(sep)).join('\n');
+  const team = isTeam();
+  const head = team ? ['مركز الفريق', 'الطالبة', 'الفريق', 'إجابات صحيحة', 'عدد الأسئلة', 'الدقة %']
+    : ['المركز', 'الطالبة', 'إجابات صحيحة', 'عدد الأسئلة', 'الدقة %', 'النتيجة'];
+  const body = ranking().map(r => team
+    ? [r.place, plain(r.s.name), r.t.name, r.s.correct, r.s.total, pct(r.s.correct, r.s.total)]
+    : [r.place, plain(r.s.name), r.s.correct, r.s.total, pct(r.s.correct, r.s.total), r.place === 1 ? 'تاج النصر' : 'أُقصيت']);
+  return [head].concat(body).map(row => row.map(cell).join(sep)).join('\n');
 }
 $('#ceCopy').onclick = () => {
   const txt = `${CL.className} · ${CL.lessonName}\n` + resultsTable('\t'), msg = $('#ceMsg');
@@ -1566,7 +1796,7 @@ $('#ceCsv').onclick = () => {
     .then(() => { msg.className = 'tstatus okk'; msg.textContent = 'حُفظ الملف.'; })
     .catch(() => { msg.className = 'tstatus warn'; msg.textContent = 'لم يُحفظ الملف. يمكن استخدام «نسخ النتائج» بدلًا منه.'; });
 };
-$('#ceAgain').onclick = () => { $('#cEnd').hidden = true; startClass(null); };
+$('#ceAgain').onclick = beginClass;
 $('#ceLobby').onclick = () => { $('#cEnd').hidden = true; $('#lobby').hidden = false; CL = null; renderLobby(); renderResume(); scrollTo(0, 0); };
 
 function classKeys(e) {
